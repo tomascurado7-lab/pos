@@ -1,0 +1,827 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSuperAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'tomascurado7@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOrgOwner(orgId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid;
+    }
+
+    function isCreatingOrgOwner(orgId) {
+      return isSignedIn() &&
+        existsAfter(/databases/$(database)/documents/organizations/$(orgId)) &&
+        getAfter(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid;
+    }
+
+    function isOrgOwnerOrCreating(orgId) {
+      return isOrgOwner(orgId) || isCreatingOrgOwner(orgId);
+    }
+
+    function isActiveMemberDoc(orgId) {
+      return exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.active == true;
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() && (isOrgOwner(orgId) || isActiveMemberDoc(orgId));
+    }
+
+    function isValidNonEmptyStr(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isValidNum(v, minVal, maxVal) {
+      return v is number && v >= minVal && v <= maxVal;
+    }
+
+    function isValidOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptNum(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidOptBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isValidBoundedList(v, maxSize) {
+      return v is list && v.size() <= maxSize;
+    }
+
+    // ---- Entity Validation Blueprints ----
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'theme', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'activeOrgId', 'activeBranchId', 'theme', 'createdAt', 'updatedAt']) &&
+        data.uid == request.auth.uid &&
+        isValidNonEmptyStr(data.displayName, 1, 120) &&
+        isValidNonEmptyStr(data.email, 3, 160) &&
+        data.theme in ['light', 'dark'] &&
+        isValidOptStr(data, 'activeOrgId', 128) &&
+        isValidOptStr(data, 'activeBranchId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlan(data) {
+      return data.keys().hasAll(['code', 'name', 'monthlyPriceMzn', 'maxBranches', 'maxTerminals', 'maxUsers', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'name', 'monthlyPriceMzn', 'maxBranches', 'maxTerminals', 'maxUsers', 'features', 'active', 'updatedAt']) &&
+        data.code in ['starter', 'professional', 'business', 'enterprise'] &&
+        isValidNonEmptyStr(data.name, 2, 60) &&
+        isValidNum(data.monthlyPriceMzn, 0, 10000000) &&
+        isValidNum(data.maxBranches, 1, 10000) &&
+        isValidNum(data.maxTerminals, 1, 100000) &&
+        isValidNum(data.maxUsers, 1, 100000) &&
+        (!('features' in data) || (isValidBoundedList(data.features, 20) && (data.features.size() == 0 || data.features[0] is string))) &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'sector', 'currency', 'country', 'planCode', 'subscriptionStatus', 'enabledModules', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'ownerId', 'ownerEmail', 'sector', 'currency', 'country', 'city', 'phone', 'nuit', 'planCode', 'subscriptionStatus', 'enabledModules', 'accentColor', 'allowNegativeStock', 'maxCashierDiscountPct', 'defaultTaxRate', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.name, 2, 120) &&
+        isValidId(data.ownerId) &&
+        isValidNonEmptyStr(data.sector, 2, 40) &&
+        isValidNonEmptyStr(data.currency, 3, 6) &&
+        isValidNonEmptyStr(data.country, 2, 60) &&
+        data.planCode in ['starter', 'professional', 'business', 'enterprise'] &&
+        data.subscriptionStatus in ['trial', 'active', 'suspended', 'cancelled'] &&
+        isValidBoundedList(data.enabledModules, 30) &&
+        (data.enabledModules.size() == 0 || data.enabledModules[0] is string) &&
+        isValidOptStr(data, 'ownerEmail', 160) &&
+        isValidOptStr(data, 'city', 80) &&
+        isValidOptStr(data, 'phone', 40) &&
+        isValidOptStr(data, 'nuit', 30) &&
+        isValidOptStr(data, 'accentColor', 20) &&
+        isValidOptBool(data, 'allowNegativeStock') &&
+        isValidOptNum(data, 'maxCashierDiscountPct', 0, 100) &&
+        isValidOptNum(data, 'defaultTaxRate', 0, 100) &&
+        isValidOptBool(data, 'onboardingCompleted') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['displayName', 'role', 'permissions', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'permissions', 'branchId', 'active', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.displayName, 1, 120) &&
+        data.role in ['owner', 'manager', 'cashier', 'attendant', 'stock_manager', 'buyer', 'accountant', 'supervisor', 'kitchen'] &&
+        isValidBoundedList(data.permissions, 40) &&
+        (data.permissions.size() == 0 || data.permissions[0] is string) &&
+        data.active is bool &&
+        isValidOptStr(data, 'uid', 128) &&
+        isValidOptStr(data, 'email', 160) &&
+        isValidOptStr(data, 'branchId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['name', 'code', 'active', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'code', 'address', 'phone', 'warehouseName', 'schedule', 'active', 'createdAt']) &&
+        isValidNonEmptyStr(data.name, 2, 100) &&
+        isValidNonEmptyStr(data.code, 1, 24) &&
+        data.active is bool &&
+        isValidOptStr(data, 'address', 200) &&
+        isValidOptStr(data, 'phone', 40) &&
+        isValidOptStr(data, 'warehouseName', 100) &&
+        isValidOptStr(data, 'schedule', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'description', 'sortOrder', 'createdAt']) &&
+        isValidNonEmptyStr(data.name, 1, 60) &&
+        isValidOptStr(data, 'description', 160) &&
+        isValidOptNum(data, 'sortOrder', 0, 10000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'unit', 'costPrice', 'salePrice', 'stock', 'minStock', 'taxRate', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'sku', 'barcode', 'categoryId', 'categoryName', 'unit', 'costPrice', 'salePrice', 'stock', 'minStock', 'taxRate', 'description', 'supplierId', 'variants', 'expiryDate', 'serialNumber', 'isService', 'imageUrl', 'recipeItems', 'active', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.name, 1, 120) &&
+        isValidNonEmptyStr(data.unit, 1, 20) &&
+        isValidNum(data.costPrice, 0, 100000000) &&
+        isValidNum(data.salePrice, 0, 100000000) &&
+        isValidNum(data.stock, -1000000, 100000000) &&
+        isValidNum(data.minStock, 0, 10000000) &&
+        isValidNum(data.taxRate, 0, 100) &&
+        data.active is bool &&
+        isValidOptStr(data, 'sku', 40) &&
+        isValidOptStr(data, 'barcode', 64) &&
+        isValidOptStr(data, 'categoryId', 128) &&
+        isValidOptStr(data, 'categoryName', 60) &&
+        isValidOptStr(data, 'description', 400) &&
+        isValidOptStr(data, 'supplierId', 128) &&
+        isValidOptStr(data, 'variants', 200) &&
+        isValidOptStr(data, 'expiryDate', 20) &&
+        isValidOptStr(data, 'serialNumber', 60) &&
+        isValidOptBool(data, 'isService') &&
+        isValidOptStr(data, 'imageUrl', 500) &&
+        (!('recipeItems' in data) || (isValidBoundedList(data.recipeItems, 30) && (data.recipeItems.size() == 0 || data.recipeItems[0] is map))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCashRegister(data) {
+      return data.keys().hasAll(['name', 'code', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'code', 'branchId', 'activeSessionId', 'status', 'createdAt']) &&
+        isValidNonEmptyStr(data.name, 1, 80) &&
+        isValidNonEmptyStr(data.code, 1, 24) &&
+        data.status in ['closed', 'open'] &&
+        isValidOptStr(data, 'branchId', 128) &&
+        isValidOptStr(data, 'activeSessionId', 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCashSession(data) {
+      return data.keys().hasAll(['registerId', 'registerName', 'openedByUid', 'openingFloat', 'expectedCash', 'status', 'openedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['registerId', 'registerName', 'branchId', 'openedByUid', 'openedByName', 'openingFloat', 'cashSales', 'cashIn', 'cashOut', 'expectedCash', 'countedCash', 'difference', 'differenceReason', 'status', 'openedAt', 'closedAt', 'updatedAt']) &&
+        isValidId(data.registerId) &&
+        isValidNonEmptyStr(data.registerName, 1, 80) &&
+        isValidId(data.openedByUid) &&
+        isValidNum(data.openingFloat, 0, 100000000) &&
+        isValidNum(data.expectedCash, -100000000, 100000000) &&
+        data.status in ['open', 'closed'] &&
+        isValidOptStr(data, 'branchId', 128) &&
+        isValidOptStr(data, 'openedByName', 120) &&
+        isValidOptNum(data, 'cashSales', 0, 100000000) &&
+        isValidOptNum(data, 'cashIn', 0, 100000000) &&
+        isValidOptNum(data, 'cashOut', 0, 100000000) &&
+        isValidOptNum(data, 'countedCash', 0, 100000000) &&
+        isValidOptNum(data, 'difference', -100000000, 100000000) &&
+        isValidOptStr(data, 'differenceReason', 300) &&
+        data.openedAt is timestamp &&
+        (!('closedAt' in data) || data.closedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCashMovement(data) {
+      return data.keys().hasAll(['sessionId', 'type', 'amount', 'reason', 'createdByUid', 'createdAt']) &&
+        data.keys().hasOnly(['sessionId', 'type', 'amount', 'reason', 'createdByUid', 'createdByName', 'createdAt']) &&
+        isValidId(data.sessionId) &&
+        data.type in ['in', 'out', 'expense', 'withdrawal'] &&
+        isValidNum(data.amount, 0.01, 100000000) &&
+        isValidNonEmptyStr(data.reason, 1, 200) &&
+        data.createdByUid == request.auth.uid &&
+        isValidOptStr(data, 'createdByName', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['receiptNumber', 'clientOperationId', 'cashierUid', 'items', 'subtotal', 'discountTotal', 'taxTotal', 'total', 'paidTotal', 'balanceDue', 'paymentMethod', 'paymentStatus', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['receiptNumber', 'clientOperationId', 'branchId', 'sessionId', 'customerId', 'customerName', 'cashierUid', 'cashierName', 'items', 'subtotal', 'discountTotal', 'taxTotal', 'total', 'paidTotal', 'balanceDue', 'paymentMethod', 'paymentStatus', 'status', 'notes', 'syncedFromOffline', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.receiptNumber, 1, 40) &&
+        isValidNonEmptyStr(data.clientOperationId, 1, 100) &&
+        isValidId(data.cashierUid) &&
+        isValidBoundedList(data.items, 100) &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        isValidNum(data.subtotal, 0, 1000000000) &&
+        isValidNum(data.discountTotal, 0, 1000000000) &&
+        isValidNum(data.taxTotal, 0, 1000000000) &&
+        isValidNum(data.total, 0, 1000000000) &&
+        isValidNum(data.paidTotal, 0, 1000000000) &&
+        isValidNum(data.balanceDue, 0, 1000000000) &&
+        data.paymentMethod in ['cash', 'mpesa', 'emola', 'mkesh', 'card', 'transfer', 'mixed', 'credit'] &&
+        data.paymentStatus in ['paid', 'pending_confirmation', 'partial', 'credit', 'refunded'] &&
+        data.status in ['completed', 'suspended', 'partial', 'credit', 'refunded'] &&
+        isValidOptStr(data, 'branchId', 128) &&
+        isValidOptStr(data, 'sessionId', 128) &&
+        isValidOptStr(data, 'customerId', 128) &&
+        isValidOptStr(data, 'customerName', 120) &&
+        isValidOptStr(data, 'cashierName', 120) &&
+        isValidOptStr(data, 'notes', 300) &&
+        isValidOptBool(data, 'syncedFromOffline') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStockMovement(data) {
+      return data.keys().hasAll(['productId', 'productName', 'type', 'quantityDelta', 'previousStock', 'newStock', 'createdByUid', 'createdAt']) &&
+        data.keys().hasOnly(['productId', 'productName', 'branchId', 'type', 'quantityDelta', 'previousStock', 'newStock', 'unitCost', 'referenceId', 'reason', 'createdByUid', 'createdByName', 'createdAt']) &&
+        isValidId(data.productId) &&
+        isValidNonEmptyStr(data.productName, 1, 120) &&
+        data.type in ['in', 'sale', 'return', 'purchase', 'transfer', 'inventory', 'adjustment', 'loss', 'damage', 'internal_use', 'production', 'waste'] &&
+        isValidNum(data.quantityDelta, -10000000, 10000000) &&
+        isValidNum(data.previousStock, -10000000, 100000000) &&
+        isValidNum(data.newStock, -10000000, 100000000) &&
+        data.createdByUid == request.auth.uid &&
+        isValidOptStr(data, 'branchId', 128) &&
+        isValidOptNum(data, 'unitCost', 0, 100000000) &&
+        isValidOptStr(data, 'referenceId', 128) &&
+        isValidOptStr(data, 'reason', 240) &&
+        isValidOptStr(data, 'createdByName', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSupplier(data) {
+      return data.keys().hasAll(['name', 'balance', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'nuit', 'phone', 'email', 'address', 'balance', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.name, 1, 120) &&
+        isValidNum(data.balance, -100000000, 100000000) &&
+        isValidOptStr(data, 'nuit', 30) &&
+        isValidOptStr(data, 'phone', 40) &&
+        isValidOptStr(data, 'email', 160) &&
+        isValidOptStr(data, 'address', 200) &&
+        isValidOptStr(data, 'notes', 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseOrder(data) {
+      return data.keys().hasAll(['number', 'supplierId', 'status', 'items', 'total', 'paidAmount', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['number', 'supplierId', 'supplierName', 'branchId', 'status', 'items', 'total', 'paidAmount', 'notes', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.number, 1, 40) &&
+        isValidId(data.supplierId) &&
+        data.status in ['draft', 'ordered', 'received', 'cancelled'] &&
+        isValidBoundedList(data.items, 100) &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        isValidNum(data.total, 0, 1000000000) &&
+        isValidNum(data.paidAmount, 0, 1000000000) &&
+        isValidId(data.createdByUid) &&
+        isValidOptStr(data, 'supplierName', 120) &&
+        isValidOptStr(data, 'branchId', 128) &&
+        isValidOptStr(data, 'notes', 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['name', 'points', 'tier', 'creditBalance', 'totalSpent', 'consentMarketing', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'phone', 'email', 'nuit', 'address', 'points', 'tier', 'creditBalance', 'totalSpent', 'consentMarketing', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.name, 1, 120) &&
+        isValidNum(data.points, 0, 100000000) &&
+        data.tier in ['bronze', 'silver', 'gold', 'vip'] &&
+        isValidNum(data.creditBalance, 0, 100000000) &&
+        isValidNum(data.totalSpent, 0, 1000000000) &&
+        data.consentMarketing is bool &&
+        isValidOptStr(data, 'phone', 40) &&
+        isValidOptStr(data, 'email', 160) &&
+        isValidOptStr(data, 'nuit', 30) &&
+        isValidOptStr(data, 'address', 200) &&
+        isValidOptStr(data, 'notes', 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['category', 'description', 'amount', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['category', 'description', 'amount', 'status', 'dueDate', 'paymentMethod', 'branchId', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.category, 1, 60) &&
+        isValidNonEmptyStr(data.description, 1, 200) &&
+        isValidNum(data.amount, 0.01, 1000000000) &&
+        data.status in ['paid', 'pending'] &&
+        isValidId(data.createdByUid) &&
+        isValidOptStr(data, 'dueDate', 20) &&
+        isValidOptStr(data, 'paymentMethod', 40) &&
+        isValidOptStr(data, 'branchId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFiscalDoc(data) {
+      return data.keys().hasAll(['docType', 'series', 'number', 'subtotal', 'taxAmount', 'total', 'certificationStatus', 'issuedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['docType', 'series', 'number', 'saleId', 'customerName', 'customerNuit', 'subtotal', 'taxAmount', 'total', 'certificationStatus', 'reason', 'issuedByUid', 'createdAt']) &&
+        data.docType in ['fatura', 'fatura_recibo', 'recibo', 'nota_credito', 'nota_debito', 'guia_remessa'] &&
+        isValidNonEmptyStr(data.series, 1, 20) &&
+        isValidNonEmptyStr(data.number, 1, 40) &&
+        isValidNum(data.subtotal, 0, 1000000000) &&
+        isValidNum(data.taxAmount, 0, 1000000000) &&
+        isValidNum(data.total, 0, 1000000000) &&
+        data.certificationStatus == 'pending_validation' &&
+        data.issuedByUid == request.auth.uid &&
+        isValidOptStr(data, 'saleId', 128) &&
+        isValidOptStr(data, 'customerName', 120) &&
+        isValidOptStr(data, 'customerNuit', 30) &&
+        isValidOptStr(data, 'reason', 240) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSectorRecord(data) {
+      return data.keys().hasAll(['sector', 'kind', 'title', 'status', 'total', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['sector', 'kind', 'title', 'status', 'customerName', 'assignee', 'total', 'notes', 'branchId', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.sector, 2, 40) &&
+        isValidNonEmptyStr(data.kind, 2, 40) &&
+        isValidNonEmptyStr(data.title, 1, 120) &&
+        isValidNonEmptyStr(data.status, 1, 40) &&
+        isValidNum(data.total, 0, 1000000000) &&
+        isValidId(data.createdByUid) &&
+        isValidOptStr(data, 'customerName', 120) &&
+        isValidOptStr(data, 'assignee', 100) &&
+        isValidOptStr(data, 'notes', 400) &&
+        isValidOptStr(data, 'branchId', 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll(['name', 'type', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'type', 'connection', 'status', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidNonEmptyStr(data.name, 1, 80) &&
+        data.type in ['thermal_printer', 'a4_printer', 'bluetooth_scanner', 'usb_scanner', 'cash_drawer', 'scale', 'payment_terminal'] &&
+        data.status in ['unconfigured', 'connected', 'disconnected', 'error', 'incompatible'] &&
+        isValidOptStr(data, 'connection', 60) &&
+        isValidOptStr(data, 'notes', 200) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'entityType', 'actorUid', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['action', 'entityType', 'entityId', 'actorUid', 'actorName', 'summary', 'createdAt']) &&
+        isValidNonEmptyStr(data.action, 1, 60) &&
+        isValidNonEmptyStr(data.entityType, 1, 40) &&
+        data.actorUid == request.auth.uid &&
+        isValidNonEmptyStr(data.summary, 1, 240) &&
+        isValidOptStr(data, 'entityId', 128) &&
+        isValidOptStr(data, 'actorName', 120) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll(['provider', 'enabled', 'environment', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['provider', 'enabled', 'environment', 'status', 'merchantRef', 'updatedAt']) &&
+        data.provider in ['cash', 'mpesa', 'emola', 'mkesh', 'card', 'transfer', 'credit'] &&
+        data.enabled is bool &&
+        data.environment in ['sandbox', 'production'] &&
+        data.status in ['ready', 'pending_credentials', 'disabled'] &&
+        isValidOptStr(data, 'merchantRef', 80) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFiscalProfile(data) {
+      return data.keys().hasAll(['taxRegime', 'ivaRate', 'seriesPrefix', 'certificationState', 'updatedAt']) &&
+        data.keys().hasOnly(['legalName', 'nuit', 'taxRegime', 'ivaRate', 'seriesPrefix', 'certificationState', 'notes', 'updatedAt']) &&
+        data.taxRegime in ['geral', 'simplificado', 'isento'] &&
+        isValidNum(data.ivaRate, 0, 100) &&
+        isValidNonEmptyStr(data.seriesPrefix, 1, 16) &&
+        data.certificationState == 'pending_validation' &&
+        isValidOptStr(data, 'legalName', 120) &&
+        isValidOptStr(data, 'nuit', 30) &&
+        isValidOptStr(data, 'notes', 300) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Top-Level Collections ----
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'activeOrgId', 'activeBranchId', 'theme', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /plans/{planId} {
+      allow get: if isSignedIn() && isValidId(planId);
+      allow list: if isSignedIn() && resource.data.active in [true, false];
+      allow create: if isSuperAdmin() && isValidId(planId) &&
+        isValidPlan(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isSuperAdmin() && isValidId(planId) &&
+        isValidPlan(incoming()) && incoming().code == existing().code &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'monthlyPriceMzn', 'maxBranches', 'maxTerminals', 'maxUsers', 'features', 'active', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---- Multi-Tenant Organizations ----
+
+    match /organizations/{orgId} {
+      allow get: if isSignedIn() && isValidId(orgId) && (isOrgMember(orgId) || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isSuperAdmin());
+      allow create: if isVerified() && isValidId(orgId) &&
+        isValidOrganization(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().subscriptionStatus == 'trial' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(orgId) && isValidOrganization(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['planCode', 'subscriptionStatus', 'enabledModules', 'updatedAt'])) ||
+          (isOrgOwner(orgId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sector', 'currency', 'country', 'city', 'phone', 'nuit', 'enabledModules', 'accentColor', 'allowNegativeStock', 'maxCashierDiscountPct', 'defaultTaxRate', 'onboardingCompleted', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /members/{memberId} {
+        allow get: if isValidId(memberId) && (isOrgMember(orgId) || isSuperAdmin());
+        allow list: if isOrgMember(orgId) || isSuperAdmin();
+        allow create: if isVerified() && isValidId(memberId) && isValidMember(incoming()) &&
+          incoming().createdAt == request.time && incoming().updatedAt == request.time && (
+            isOrgOwner(orgId) ||
+            (memberId == request.auth.uid && isCreatingOrgOwner(orgId))
+          );
+        allow update: if isVerified() && isValidId(memberId) && isValidMember(incoming()) &&
+          isOrgOwner(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'permissions', 'branchId', 'active', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(memberId) && isOrgOwner(orgId) && memberId != request.auth.uid;
+      }
+
+      match /branches/{branchId} {
+        allow get: if isValidId(branchId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(branchId) && isValidBranch(incoming()) &&
+          isOrgOwnerOrCreating(orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(branchId) && isValidBranch(incoming()) &&
+          isOrgOwner(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'address', 'phone', 'warehouseName', 'schedule', 'active']);
+        allow delete: if false;
+      }
+
+      match /categories/{categoryId} {
+        allow get: if isValidId(categoryId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(categoryId) && isValidCategory(incoming()) &&
+          isOrgMember(orgId) && incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(categoryId) && isValidCategory(incoming()) &&
+          isOrgMember(orgId) && incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'sortOrder']);
+        allow delete: if isVerified() && isValidId(categoryId) && isOrgOwner(orgId);
+      }
+
+      match /products/{productId} {
+        allow get: if isValidId(productId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(productId) && isValidProduct(incoming()) &&
+          (isOrgMember(orgId) || isCreatingOrgOwner(orgId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(productId) && isValidProduct(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sku', 'barcode', 'categoryId', 'categoryName', 'unit', 'costPrice', 'salePrice', 'stock', 'minStock', 'taxRate', 'description', 'supplierId', 'variants', 'expiryDate', 'serialNumber', 'isService', 'imageUrl', 'recipeItems', 'active', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      match /cashRegisters/{registerId} {
+        allow get: if isValidId(registerId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(registerId) && isValidCashRegister(incoming()) &&
+          isOrgOwnerOrCreating(orgId) &&
+          incoming().createdAt == request.time;
+        allow update: if isVerified() && isValidId(registerId) && isValidCashRegister(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'branchId', 'activeSessionId', 'status']);
+        allow delete: if false;
+      }
+
+      match /cashSessions/{sessionId} {
+        allow get: if isValidId(sessionId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(sessionId) && isValidCashSession(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().openedByUid == request.auth.uid &&
+          incoming().status == 'open' &&
+          incoming().openedAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(sessionId) && isValidCashSession(incoming()) &&
+          isOrgMember(orgId) &&
+          existing().status == 'open' &&
+          incoming().registerId == existing().registerId &&
+          incoming().openedByUid == existing().openedByUid &&
+          incoming().openedAt == existing().openedAt &&
+          incoming().updatedAt == request.time && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['cashSales', 'cashIn', 'cashOut', 'expectedCash', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['countedCash', 'difference', 'differenceReason', 'status', 'closedAt', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      match /cashMovements/{movementId} {
+        allow get: if isValidId(movementId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(movementId) && isValidCashMovement(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /sales/{saleId} {
+        allow get: if isValidId(saleId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(saleId) && isValidSale(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().cashierUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(saleId) && isValidSale(incoming()) &&
+          isOrgMember(orgId) &&
+          existing().status != 'refunded' &&
+          incoming().receiptNumber == existing().receiptNumber &&
+          incoming().clientOperationId == existing().clientOperationId &&
+          incoming().cashierUid == existing().cashierUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['paidTotal', 'balanceDue', 'paymentStatus', 'status', 'notes', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /stockMovements/{movementId} {
+        allow get: if isValidId(movementId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(movementId) && isValidStockMovement(incoming()) &&
+          (isOrgMember(orgId) || isCreatingOrgOwner(orgId)) &&
+          incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /suppliers/{supplierId} {
+        allow get: if isValidId(supplierId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(supplierId) && isValidSupplier(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(supplierId) && isValidSupplier(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nuit', 'phone', 'email', 'address', 'balance', 'notes', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /purchaseOrders/{poId} {
+        allow get: if isValidId(poId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(poId) && isValidPurchaseOrder(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(poId) && isValidPurchaseOrder(incoming()) &&
+          isOrgMember(orgId) &&
+          existing().status != 'cancelled' &&
+          incoming().number == existing().number &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paidAmount', 'notes', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /customers/{customerId} {
+        allow get: if isValidId(customerId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(customerId) && isValidCustomer(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(customerId) && isValidCustomer(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'nuit', 'address', 'points', 'tier', 'creditBalance', 'totalSpent', 'consentMarketing', 'notes', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isValidId(expenseId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(expenseId) && isValidExpense(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(expenseId) && isValidExpense(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['category', 'description', 'amount', 'status', 'dueDate', 'paymentMethod', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /fiscalDocuments/{docId} {
+        allow get: if isValidId(docId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(docId) && isValidFiscalDoc(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /sectorRecords/{recordId} {
+        allow get: if isValidId(recordId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(recordId) && isValidSectorRecord(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(recordId) && isValidSectorRecord(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'status', 'customerName', 'assignee', 'total', 'notes', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(recordId) && isOrgMember(orgId);
+      }
+
+      match /devices/{deviceId} {
+        allow get: if isValidId(deviceId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(deviceId) && isValidDevice(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(deviceId) && isValidDevice(incoming()) &&
+          isOrgMember(orgId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'type', 'connection', 'status', 'notes', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(deviceId) && isOrgOwner(orgId);
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isValidId(logId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isOrgOwner(orgId) || isSuperAdmin();
+        allow create: if isVerified() && isValidId(logId) && isValidAuditLog(incoming()) &&
+          (isOrgMember(orgId) || isCreatingOrgOwner(orgId)) &&
+          incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /paymentConfigs/{providerId} {
+        allow get: if isValidId(providerId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(providerId) && isValidPaymentConfig(incoming()) &&
+          isOrgOwner(orgId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(providerId) && isValidPaymentConfig(incoming()) &&
+          isOrgOwner(orgId) &&
+          incoming().provider == existing().provider &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'environment', 'status', 'merchantRef', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /fiscalProfile/{profileId} {
+        allow get: if isValidId(profileId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create: if isVerified() && isValidId(profileId) && isValidFiscalProfile(incoming()) &&
+          isOrgOwnerOrCreating(orgId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() && isValidId(profileId) && isValidFiscalProfile(incoming()) &&
+          isOrgOwner(orgId) &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['legalName', 'nuit', 'taxRegime', 'ivaRate', 'seriesPrefix', 'certificationState', 'notes', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // ---- BYO Payment Gateway (strictly backend-mutated; zero client write bypass) ----
+      match /payment_connections/{connId} {
+        allow get: if isValidId(connId) && isOrgOwner(orgId);
+        allow list: if isOrgOwner(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_intents/{intentId} {
+        allow get: if isValidId(intentId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isValidId(paymentId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_events/{eventId} {
+        allow get: if isValidId(eventId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isOrgOwner(orgId) || isSuperAdmin();
+        allow create, update, delete: if false;
+      }
+
+      match /sale_payment_allocations/{allocId} {
+        allow get: if isValidId(allocId) && isOrgMember(orgId);
+        allow list: if isOrgMember(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_refunds/{refundId} {
+        allow get: if isValidId(refundId) && isOrgOwner(orgId);
+        allow list: if isOrgOwner(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_settlements/{settlementId} {
+        allow get: if isValidId(settlementId) && isOrgOwner(orgId);
+        allow list: if isOrgOwner(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_reconciliation_runs/{runId} {
+        allow get: if isValidId(runId) && isOrgOwner(orgId);
+        allow list: if isOrgOwner(orgId);
+        allow create, update, delete: if false;
+      }
+
+      match /payment_secrets/{secretId} {
+        allow read, write: if false;
+      }
+    }
+  }
+}

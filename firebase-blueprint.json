@@ -1,0 +1,445 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile isolated per UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "activeOrgId": { "type": "string", "maxLength": 128 },
+        "activeBranchId": { "type": "string", "maxLength": 128 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "theme", "createdAt", "updatedAt"]
+    },
+    "SaaSPlan": {
+      "title": "SaaSPlan",
+      "description": "Commercial subscription plan managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "enum": ["starter", "professional", "business", "enterprise"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "monthlyPriceMzn": { "type": "number" },
+        "maxBranches": { "type": "number" },
+        "maxTerminals": { "type": "number" },
+        "maxUsers": { "type": "number" },
+        "features": { "type": "array" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "monthlyPriceMzn", "maxBranches", "maxTerminals", "maxUsers", "active", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Multi-tenant business account root entity.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "sector": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "nuit": { "type": "string", "maxLength": 30 },
+        "planCode": { "type": "string", "enum": ["starter", "professional", "business", "enterprise"] },
+        "subscriptionStatus": { "type": "string", "enum": ["trial", "active", "suspended", "cancelled"] },
+        "enabledModules": { "type": "array" },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "allowNegativeStock": { "type": "boolean" },
+        "maxCashierDiscountPct": { "type": "number" },
+        "defaultTaxRate": { "type": "number" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "sector", "currency", "country", "planCode", "subscriptionStatus", "enabledModules", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Organization staff membership and RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "manager", "cashier", "attendant", "stock_manager", "buyer", "accountant", "supervisor", "kitchen"] },
+        "permissions": { "type": "array" },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "role", "permissions", "active", "createdAt", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Physical store branch and warehouse location.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "warehouseName": { "type": "string", "maxLength": 100 },
+        "schedule": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "active", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category within an organization.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 160 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Sellable product or service item with pricing, barcode, stock and composition.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sku": { "type": "string", "maxLength": 40 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 60 },
+        "unit": { "type": "string", "maxLength": 20 },
+        "costPrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "description": { "type": "string", "maxLength": 400 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "variants": { "type": "string", "maxLength": 200 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "serialNumber": { "type": "string", "maxLength": 60 },
+        "isService": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "recipeItems": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "unit", "costPrice", "salePrice", "stock", "minStock", "taxRate", "active", "createdAt", "updatedAt"]
+    },
+    "CashRegister": {
+      "title": "CashRegister",
+      "description": "POS register/terminal entity.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "activeSessionId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["closed", "open"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "status", "createdAt"]
+    },
+    "CashSession": {
+      "title": "CashSession",
+      "description": "Cash register shift with opening float and closing reconciliation.",
+      "type": "object",
+      "properties": {
+        "registerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "registerName": { "type": "string", "maxLength": 80 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "openedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "openedByName": { "type": "string", "maxLength": 120 },
+        "openingFloat": { "type": "number" },
+        "cashSales": { "type": "number" },
+        "cashIn": { "type": "number" },
+        "cashOut": { "type": "number" },
+        "expectedCash": { "type": "number" },
+        "countedCash": { "type": "number" },
+        "difference": { "type": "number" },
+        "differenceReason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registerId", "registerName", "openedByUid", "openingFloat", "expectedCash", "status", "openedAt", "updatedAt"]
+    },
+    "CashMovement": {
+      "title": "CashMovement",
+      "description": "Immutable cash entry, expense, or withdrawal recorded in a cash session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["in", "out", "expense", "withdrawal"] },
+        "amount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "type", "amount", "reason", "createdByUid", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Commercial sale transaction with idempotent clientOperationId.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "clientOperationId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "cashierUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "taxTotal": { "type": "number" },
+        "total": { "type": "number" },
+        "paidTotal": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "mpesa", "emola", "mkesh", "card", "transfer", "mixed", "credit"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending_confirmation", "partial", "credit", "refunded"] },
+        "status": { "type": "string", "enum": ["completed", "suspended", "partial", "credit", "refunded"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "syncedFromOffline": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNumber", "clientOperationId", "cashierUid", "items", "subtotal", "discountTotal", "taxTotal", "total", "paidTotal", "balanceDue", "paymentMethod", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock movement ledger record.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["in", "sale", "return", "purchase", "transfer", "inventory", "adjustment", "loss", "damage", "internal_use", "production", "waste"] },
+        "quantityDelta": { "type": "number" },
+        "previousStock": { "type": "number" },
+        "newStock": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "type", "quantityDelta", "previousStock", "newStock", "createdByUid", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier master record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nuit": { "type": "string", "maxLength": 30 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 200 },
+        "balance": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "balance", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Purchase order distinguishing order, receipt, and payment.",
+      "type": "object",
+      "properties": {
+        "number": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "ordered", "received", "cancelled"] },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "supplierId", "status", "items", "total", "paidAmount", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile with loyalty points and consent tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "nuit": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 200 },
+        "points": { "type": "number" },
+        "tier": { "type": "string", "enum": ["bronze", "silver", "gold", "vip"] },
+        "creditBalance": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "consentMarketing": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "points", "tier", "creditBalance", "totalSpent", "consentMarketing", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operational expense or account payable.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "description", "amount", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "FiscalDocument": {
+      "title": "FiscalDocument",
+      "description": "Immutable decoupled fiscal document (pending AT certification).",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["fatura", "fatura_recibo", "recibo", "nota_credito", "nota_debito", "guia_remessa"] },
+        "series": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "number": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerNuit": { "type": "string", "maxLength": 30 },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "certificationStatus": { "type": "string", "enum": ["pending_validation"] },
+        "reason": { "type": "string", "maxLength": 240 },
+        "issuedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "series", "number", "subtotal", "taxAmount", "total", "certificationStatus", "issuedByUid", "createdAt"]
+    },
+    "SectorRecord": {
+      "title": "SectorRecord",
+      "description": "Sector-specialized workflow record (restaurant tables, barbershop bookings, workshop work orders, construction quotes).",
+      "type": "object",
+      "properties": {
+        "sector": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "kind": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "assignee": { "type": "string", "maxLength": 100 },
+        "total": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sector", "kind", "title", "status", "total", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "Configured peripheral hardware (thermal printer, barcode reader, scale, drawer).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["thermal_printer", "a4_printer", "bluetooth_scanner", "usb_scanner", "cash_drawer", "scale", "payment_terminal"] },
+        "connection": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["unconfigured", "connected", "disconnected", "error", "incompatible"] },
+        "notes": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail record.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "actorUid", "summary", "createdAt"]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Non-secret payment provider adapter configuration state.",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["cash", "mpesa", "emola", "mkesh", "card", "transfer", "credit"] },
+        "enabled": { "type": "boolean" },
+        "environment": { "type": "string", "enum": ["sandbox", "production"] },
+        "status": { "type": "string", "enum": ["ready", "pending_credentials", "disabled"] },
+        "merchantRef": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "enabled", "environment", "status", "updatedAt"]
+    },
+    "FiscalProfile": {
+      "title": "FiscalProfile",
+      "description": "Organization fiscal settings decoupled from commercial sales.",
+      "type": "object",
+      "properties": {
+        "legalName": { "type": "string", "maxLength": 120 },
+        "nuit": { "type": "string", "maxLength": 30 },
+        "taxRegime": { "type": "string", "enum": ["geral", "simplificado", "isento"] },
+        "ivaRate": { "type": "number" },
+        "seriesPrefix": { "type": "string", "maxLength": 16 },
+        "certificationState": { "type": "string", "enum": ["pending_validation"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taxRegime", "ivaRate", "seriesPrefix", "certificationState", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Private user profiles isolated by UID." },
+    "/plans/{planId}": { "schema": { "$ref": "SaaSPlan" }, "description": "SaaS subscription plans." },
+    "/organizations/{orgId}": { "schema": { "$ref": "Organization" }, "description": "Multi-tenant organizations." },
+    "/organizations/{orgId}/members/{memberId}": { "schema": { "$ref": "Member" }, "description": "Staff memberships & roles." },
+    "/organizations/{orgId}/branches/{branchId}": { "schema": { "$ref": "Branch" }, "description": "Store branches." },
+    "/organizations/{orgId}/categories/{categoryId}": { "schema": { "$ref": "Category" }, "description": "Product categories." },
+    "/organizations/{orgId}/products/{productId}": { "schema": { "$ref": "Product" }, "description": "Products and services." },
+    "/organizations/{orgId}/cashRegisters/{registerId}": { "schema": { "$ref": "CashRegister" }, "description": "POS registers." },
+    "/organizations/{orgId}/cashSessions/{sessionId}": { "schema": { "$ref": "CashSession" }, "description": "Cash shifts." },
+    "/organizations/{orgId}/cashMovements/{movementId}": { "schema": { "$ref": "CashMovement" }, "description": "Cash movements." },
+    "/organizations/{orgId}/sales/{saleId}": { "schema": { "$ref": "Sale" }, "description": "Sales transactions." },
+    "/organizations/{orgId}/stockMovements/{movementId}": { "schema": { "$ref": "StockMovement" }, "description": "Immutable stock ledger." },
+    "/organizations/{orgId}/suppliers/{supplierId}": { "schema": { "$ref": "Supplier" }, "description": "Suppliers." },
+    "/organizations/{orgId}/purchaseOrders/{poId}": { "schema": { "$ref": "PurchaseOrder" }, "description": "Purchase orders." },
+    "/organizations/{orgId}/customers/{customerId}": { "schema": { "$ref": "Customer" }, "description": "Customers." },
+    "/organizations/{orgId}/expenses/{expenseId}": { "schema": { "$ref": "Expense" }, "description": "Operational expenses." },
+    "/organizations/{orgId}/fiscalDocuments/{docId}": { "schema": { "$ref": "FiscalDocument" }, "description": "Immutable fiscal docs." },
+    "/organizations/{orgId}/sectorRecords/{recordId}": { "schema": { "$ref": "SectorRecord" }, "description": "Sector workflow records." },
+    "/organizations/{orgId}/devices/{deviceId}": { "schema": { "$ref": "Device" }, "description": "Peripheral hardware." },
+    "/organizations/{orgId}/auditLogs/{logId}": { "schema": { "$ref": "AuditLog" }, "description": "Immutable audit logs." },
+    "/organizations/{orgId}/paymentConfigs/{providerId}": { "schema": { "$ref": "PaymentConfig" }, "description": "Payment adapters." },
+    "/organizations/{orgId}/fiscalProfile/{profileId}": { "schema": { "$ref": "FiscalProfile" }, "description": "Fiscal profile." }
+  }
+}

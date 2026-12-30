@@ -1,0 +1,6 @@
+{
+  "name": "POS UNIVERSAL",
+  "description": "Plataforma SaaS multiempresa, multissetorial e offline-first de ponto de venda, caixa, stock, compras, clientes, gestão financeira e faturação configurável para Moçambique e expansão internacional.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

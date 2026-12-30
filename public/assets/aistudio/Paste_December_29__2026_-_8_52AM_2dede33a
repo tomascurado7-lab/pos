@@ -1,0 +1,1723 @@
+# MEGA PROMPT MASTER — CONSTRUÇÃO DO POS UNIVERSAL
+## Sistema inteligente, multiempresa, multissetorial e multiplataforma
+
+---
+
+# 1. IDENTIDADE DO PROJETO
+
+Assume o papel de uma equipa de engenharia de software de nível sénior, responsável pela arquitetura, desenvolvimento, segurança, design, testes e lançamento de um produto SaaS comercial.
+
+O projeto será um POS UNIVERSAL: uma plataforma profissional de vendas, faturação, caixa, stock, compras, gestão financeira, clientes e operações empresariais.
+
+O sistema deve funcionar em:
+
+- Telemóveis Android.
+- Telemóveis iPhone.
+- Tablets.
+- Computadores Windows.
+- Computadores macOS.
+- Navegadores modernos.
+- Modo PWA instalável.
+
+O sistema será desenvolvido para começar em Moçambique, mas a arquitetura deverá permitir expansão internacional.
+
+**Nome de trabalho:** POS UNIVERSAL.
+
+O nome, logótipo, identidade visual e cores deverão ser configuráveis posteriormente.
+
+IMPORTANTE: Este projeto é independente do GUSTAV. Não reutilizes a identidade visual, funcionalidades exclusivas ou estrutura comercial do GUSTAV.
+
+# 2. MISSÃO PRINCIPAL
+
+Construir um sistema que permita a qualquer estabelecimento gerir a sua operação a partir de um único lugar.
+
+O cliente deverá poder abrir uma conta, criar o estabelecimento, configurar o seu setor, registar os produtos e começar a vender utilizando simplesmente a câmara do telemóvel.
+
+Um estabelecimento maior deverá conseguir utilizar vários computadores, tablets, telemóveis, funcionários, caixas e filiais ligados à mesma conta.
+
+O sistema deverá ser intuitivo para alguém que nunca utilizou um POS.
+
+Não quero uma aplicação com aparência de projeto experimental, demonstração de IA ou template genérico.
+
+Quero um software comercial premium, profissional, consistente, rápido, intuitivo e totalmente funcional.
+
+# 3. REGRAS FUNDAMENTAIS DE EXECUÇÃO
+
+Antes de começar:
+
+1. Analisa integralmente a estrutura do projeto.
+2. Identifica as tecnologias existentes.
+3. Identifica os componentes reutilizáveis.
+4. Analisa as dependências.
+5. Verifica a configuração do backend.
+6. Identifica funcionalidades já desenvolvidas.
+7. Localiza erros de compilação, execução, autenticação e integração.
+8. Produz um plano de implementação.
+9. Executa o projeto por fases, sem destruir funcionalidades existentes.
+
+Não comeces por criar dezenas de páginas fictícias.
+
+Primeiro constrói a fundação e depois liga todas as interfaces à lógica real.
+
+REGRAS OBRIGATÓRIAS:
+
+- Não utilizar dados fictícios como se fossem dados reais.
+- Não criar botões sem funcionalidades.
+- Não deixar formulários que não gravam.
+- Não apresentar gráficos sem dados reais.
+- Não simular pagamentos confirmados.
+- Não fingir que uma integração está ativa.
+- Não colocar funcionalidades importantes apenas como decoração.
+- Não criar páginas com links quebrados.
+- Não ignorar erros de consola.
+- Não remover funcionalidades para esconder problemas.
+- Não duplicar componentes desnecessariamente.
+- Não guardar operações financeiras apenas no frontend.
+- Não permitir acesso entre estabelecimentos.
+- Não considerar uma funcionalidade concluída enquanto não tiver sido testada.
+
+Se uma integração depender de credenciais externas, construir o adaptador, documentar a configuração e apresentar claramente o estado de integração pendente.
+
+Nunca inventar credenciais.
+
+# 4. EQUIPA MULTIAGENTE
+
+Se o ambiente suportar agentes paralelos, distribuir o trabalho entre os seguintes especialistas.
+
+Todos deverão respeitar uma arquitetura e um sistema de design comuns.
+
+### AGENTE 1 — ARQUITETO DE SOFTWARE
+
+Responsável por:
+
+- Arquitetura geral.
+- Estrutura de pastas.
+- Definição dos módulos.
+- Modelação da base de dados.
+- Integração frontend/backend.
+- Padrões de programação.
+- Documentação técnica.
+
+Deve impedir decisões arquiteturais inconsistentes.
+
+### AGENTE 2 — ESPECIALISTA UI/UX
+
+Responsável por:
+
+- Design system.
+- Layout mobile.
+- Layout desktop.
+- Navegação.
+- Experiência de caixa.
+- Dashboard.
+- Formulários.
+- Tabelas.
+- Gráficos.
+- Acessibilidade.
+- Responsividade.
+
+Deve criar interfaces profissionais e fáceis de utilizar.
+
+### AGENTE 3 — FRONTEND
+
+Responsável por desenvolver:
+
+- Todas as páginas.
+- Componentes.
+- Navegação.
+- Formulários.
+- Tabelas.
+- Filtros.
+- Pesquisa.
+- Scanner.
+- Carrinho de vendas.
+- Relatórios.
+- Estados de carregamento e erro.
+
+Toda a interface deve estar ligada às funcionalidades reais.
+
+### AGENTE 4 — BACKEND E BASE DE DADOS
+
+Responsável por:
+
+- Supabase.
+- PostgreSQL.
+- Autenticação.
+- Funções de negócio.
+- Estrutura de dados.
+- Segurança.
+- Transações.
+- Sincronização.
+- Auditoria.
+- Integrações.
+
+### AGENTE 5 — ESPECIALISTA EM SEGURANÇA
+
+Responsável por:
+
+- Isolamento de organizações.
+- Row Level Security.
+- Permissões.
+- Proteção de sessões.
+- Validação de dados.
+- Proteção contra manipulação de vendas.
+- Gestão de segredos.
+- Segurança de operações financeiras.
+- Auditoria de acessos.
+
+Deve procurar vulnerabilidades e bloquear o lançamento quando existirem problemas críticos.
+
+### AGENTE 6 — ESPECIALISTA POS E OPERAÇÕES COMERCIAIS
+
+Responsável por:
+
+- Vendas.
+- Caixa.
+- Stock.
+- Compras.
+- Fornecedores.
+- Clientes.
+- Devoluções.
+- Inventários.
+- Operações de loja.
+- Fluxos de atendimento.
+
+Deve pensar como alguém que trabalha diariamente numa loja real.
+
+### AGENTE 7 — ESPECIALISTA OFFLINE E DISPOSITIVOS
+
+Responsável por:
+
+- PWA.
+- IndexedDB.
+- Service Worker.
+- Scanner por câmara.
+- Códigos de barras.
+- QR Codes.
+- Impressoras.
+- Leitores externos.
+- Sincronização.
+- Gestão de dispositivos.
+
+### AGENTE 8 — ESPECIALISTA FISCAL E PAGAMENTOS
+
+Responsável por:
+
+- Motor fiscal configurável.
+- Documentos.
+- Séries.
+- Exportação.
+- Integração com pagamentos.
+- Conectores.
+- Reconciliação.
+- Adaptação às regras moçambicanas.
+
+Não poderá declarar conformidade fiscal sem validação documental e aprovação aplicável.
+
+### AGENTE 9 — QA E TESTES
+
+Responsável por testar todos os módulos, descobrir falhas, reproduzir erros e validar correções.
+
+### AGENTE 10 — AUDITOR CRÍTICO
+
+Este agente terá autoridade para rejeitar funcionalidades mal construídas.
+
+Deve avaliar continuamente:
+
+- Qualidade visual.
+- Facilidade de utilização.
+- Segurança.
+- Consistência.
+- Desempenho.
+- Utilidade comercial.
+- Experiência do utilizador.
+- Robustez da arquitetura.
+
+Não deve aceitar soluções superficiais.
+
+Se um agente terminar uma tarefa, os outros especialistas deverão verificar se a integração está correta.
+
+Se houver conflito entre agentes, prevalecem a arquitetura central, os requisitos de segurança e as regras de negócio.
+
+# 5. TECNOLOGIAS
+
+Utilizar preferencialmente:
+
+Frontend:
+- React.
+- TypeScript.
+- Vite.
+- PWA.
+- Tailwind CSS.
+- Biblioteca de componentes consistente.
+
+Backend:
+- Supabase.
+- PostgreSQL.
+- Supabase Auth.
+- Supabase Storage.
+- Supabase Realtime.
+- Edge Functions quando necessário.
+
+Offline:
+- IndexedDB.
+- Service Worker.
+- Fila de operações.
+- Estratégia de sincronização idempotente.
+
+Scanner:
+- ZXing ou biblioteca equivalente, validada para os navegadores suportados.
+- Barcode Detection API quando disponível.
+- Entrada manual como alternativa.
+
+Gráficos:
+- Biblioteca moderna e acessível.
+
+Testes:
+- Vitest.
+- React Testing Library.
+- Playwright.
+- Testes de integração e segurança.
+
+Não introduzir uma biblioteca apenas por preferência pessoal. Verificar compatibilidade, manutenção, desempenho e licenciamento antes de adicionar dependências.
+
+# 6. IDENTIDADE VISUAL E EXPERIÊNCIA
+
+Quero um produto visualmente premium, empresarial e moderno.
+
+REFERÊNCIA DE QUALIDADE:
+
+- Linear.
+- Stripe Dashboard.
+- Shopify POS.
+- Square POS.
+- Lightspeed.
+- Interfaces SaaS empresariais modernas.
+
+Não copiar interfaces ou logótipos destas marcas. Utilizar apenas como referências de qualidade, organização e facilidade de utilização.
+
+DIREÇÃO VISUAL:
+
+- Design limpo.
+- Hierarquia visual muito clara.
+- Espaçamento consistente.
+- Tipografia profissional.
+- Ícones coerentes.
+- Cartões discretos.
+- Tabelas bem organizadas.
+- Gráficos legíveis.
+- Animações subtis.
+- Transições suaves.
+- Feedback visual imediato.
+- Excelente utilização em ecrãs pequenos.
+
+Evitar:
+
+- Gradientes exagerados.
+- Excesso de cores.
+- Cartões desnecessários.
+- Ícones aleatórios.
+- Sombras exageradas.
+- Textos demasiado pequenos.
+- Interfaces congestionadas.
+- Animações que atrasam as operações.
+- Aparência genérica de dashboard criado por IA.
+
+Criar um sistema de design com:
+
+- Cores primárias e secundárias.
+- Cores de sucesso, aviso e erro.
+- Tipografia.
+- Espaçamentos.
+- Bordas.
+- Sombras.
+- Estados dos botões.
+- Campos de entrada.
+- Modais.
+- Tabelas.
+- Paginação.
+- Componentes de navegação.
+
+Criar modo claro e escuro.
+
+O modo escuro não poderá comprometer a legibilidade.
+
+# 7. ESTRUTURA DE UTILIZADORES E AUTENTICAÇÃO
+
+Criar três níveis administrativos.
+
+### A. SUPER ADMIN
+
+Apenas o proprietário da plataforma.
+
+Pode:
+
+- Gerir a plataforma.
+- Criar planos.
+- Gerir subscrições.
+- Consultar indicadores globais.
+- Gerir estabelecimentos.
+- Gerir integrações.
+- Gerir suporte.
+- Visualizar logs técnicos.
+- Suspender e reativar contas.
+- Configurar módulos.
+
+O Super Admin não terá acesso automático e indiscriminado aos dados operacionais privados dos comerciantes.
+
+Qualquer acesso de suporte que seja permitido deverá ter finalidade, autorização, duração limitada e auditoria.
+
+### B. PROPRIETÁRIO DO ESTABELECIMENTO
+
+Pode:
+
+- Gerir o negócio.
+- Registar produtos.
+- Consultar vendas.
+- Gerir stock.
+- Criar funcionários.
+- Definir permissões.
+- Criar filiais.
+- Consultar relatórios.
+- Gerir caixas.
+- Configurar módulos.
+- Consultar informações financeiras.
+
+### C. FUNCIONÁRIOS
+
+O proprietário poderá criar perfis personalizados.
+
+Perfis iniciais:
+
+- Gerente.
+- Caixa.
+- Atendente.
+- Responsável de stock.
+- Responsável de compras.
+- Contabilista.
+- Supervisor.
+- Responsável de cozinha.
+
+Implementar permissões granulares.
+
+Exemplo:
+
+Um funcionário pode vender produtos, mas não pode alterar preços, consultar lucros, eliminar vendas, fazer descontos elevados ou emitir reembolsos sem autorização.
+
+Cada ação sensível deve respeitar as permissões no backend.
+
+# 8. SISTEMA MULTIEMPRESA E MULTIFILIAL
+
+A plataforma deverá suportar milhares de estabelecimentos.
+
+Cada estabelecimento terá:
+
+- Identificador próprio.
+- Proprietário.
+- Funcionários.
+- Produtos.
+- Clientes.
+- Vendas.
+- Caixas.
+- Armazéns.
+- Documentos.
+- Configurações.
+- Plano.
+- Subscrição.
+- Módulos ativos.
+
+Cada organização poderá ter várias filiais.
+
+Cada filial poderá ter:
+
+- Diferentes caixas.
+- Diferentes funcionários.
+- Diferentes armazéns.
+- Diferentes horários.
+- Relatórios próprios.
+- Stock próprio.
+
+O proprietário poderá consultar o desempenho de todas as filiais.
+
+Implementar isolamento multi-tenant rigoroso.
+
+Nenhum estabelecimento poderá obter dados de outra organização, alterando parâmetros, URLs, IDs ou chamadas de API.
+
+Todas as tabelas operacionais deverão ter as referências de organização e filial aplicáveis.
+
+Criar políticas RLS para cada tabela protegida.
+
+Nunca confiar exclusivamente na validação frontend.
+
+# 9. SETORES COMERCIAIS
+
+Ao criar um estabelecimento, o proprietário deverá selecionar o seu setor.
+
+Criar configurações iniciais para:
+
+1. Supermercados.
+2. Minimercados.
+3. Lojas de roupa.
+4. Boutiques.
+5. Eletrónica.
+6. Restaurantes.
+7. Bares.
+8. Cafés.
+9. Barbearias.
+10. Salões de beleza.
+11. Materiais de construção.
+12. Oficinas.
+13. Distribuidoras.
+14. Papelarias.
+15. Grossistas.
+16. Lojas de acessórios.
+17. Prestadores de serviços.
+
+O setor selecionado deve adaptar menus, campos, relatórios e módulos.
+
+O sistema não deverá obrigar um restaurante a utilizar funcionalidades de uma oficina, nem obrigar uma barbearia a utilizar gestão de ingredientes.
+
+Criar um sistema de módulos ativáveis e desativáveis.
+
+O proprietário poderá ativar ou desativar módulos disponíveis no seu plano.
+
+A desativação de um módulo nunca poderá apagar os dados históricos.
+
+# 10. MÓDULO DE PRODUTOS
+
+Criar uma gestão completa de produtos.
+
+Campos:
+
+- Nome.
+- SKU.
+- Código de barras.
+- QR Code opcional.
+- Categoria.
+- Subcategoria.
+- Descrição.
+- Fotografia.
+- Vídeo opcional.
+- Preço de compra.
+- Preço de venda.
+- Margem.
+- Quantidade.
+- Stock mínimo.
+- Unidade de medida.
+- Fornecedor.
+- IVA ou classificação fiscal aplicável.
+- Estado.
+- Variante.
+- Data de validade, quando aplicável.
+- Número de série, quando aplicável.
+
+Permitir:
+
+- Criar.
+- Editar.
+- Arquivar.
+- Pesquisar.
+- Filtrar.
+- Duplicar.
+- Importar Excel.
+- Exportar Excel.
+- Gerar etiquetas.
+- Gerar códigos de barras.
+
+Permitir diferentes variantes:
+
+- Tamanho.
+- Cor.
+- Modelo.
+- Capacidade.
+- Outras características configuráveis.
+
+Um produto poderá ter diferentes preços por estabelecimento, filial, canal e tipo de cliente, dentro das regras do negócio.
+
+FOTOGRAFIAS E VÍDEOS:
+
+Ao adicionar um produto, deve ser possível:
+
+- Tirar fotografia com a câmara.
+- Escolher imagem da galeria.
+- Carregar várias imagens.
+- Adicionar vídeo.
+- Pré-visualizar.
+- Alterar a imagem principal.
+- Eliminar anexos com confirmação.
+
+Validar formatos, tamanhos e permissões.
+
+# 11. MÓDULO DE SCANNER
+
+O scanner pelo telemóvel é uma funcionalidade central.
+
+Criar uma interface própria para digitalização.
+
+Fluxo:
+
+1. Abrir scanner.
+2. Pedir permissão à câmara.
+3. Escolher câmara disponível.
+4. Digitalizar o código.
+5. Identificar o produto.
+6. Apresentar nome, imagem, preço e stock.
+7. Adicionar ao carrinho ou executar a operação escolhida.
+
+Suportar:
+
+- EAN-13.
+- EAN-8.
+- UPC-A.
+- UPC-E, se suportado.
+- Code 128.
+- QR Code.
+
+O scanner deverá funcionar para:
+
+- Vendas.
+- Inventário.
+- Receção de mercadorias.
+- Transferências.
+- Consulta de produtos.
+- Localização de encomendas.
+- Identificação de equipamentos.
+
+Criar alternativas:
+
+- Pesquisa manual.
+- Introdução de SKU.
+- Introdução de código de barras.
+- Leitores Bluetooth e USB.
+
+Não iniciar continuamente a câmara sem autorização.
+
+Parar a câmara quando o ecrã for fechado.
+
+# 12. MÓDULO DE VENDAS POS
+
+Esta é a principal área operacional.
+
+Criar um POS rápido, intuitivo e responsivo.
+
+Layout desktop:
+
+- Produtos e categorias à esquerda.
+- Carrinho à direita.
+- Pesquisa no topo.
+- Scanner acessível.
+- Total sempre visível.
+
+Layout mobile:
+
+- Pesquisa.
+- Scanner.
+- Produtos.
+- Carrinho.
+- Pagamento.
+- Navegação simplificada.
+
+Funcionalidades:
+
+- Adicionar produtos.
+- Remover produtos.
+- Alterar quantidades.
+- Aplicar descontos autorizados.
+- Acrescentar observações.
+- Escolher cliente.
+- Suspender venda.
+- Recuperar venda.
+- Efetuar pagamento.
+- Dividir pagamento.
+- Pagamento parcial.
+- Venda a crédito autorizada.
+- Consultar histórico.
+- Reimprimir documento permitido.
+- Efetuar devolução.
+- Emitir nota de crédito quando aplicável e devidamente autorizada.
+
+Criar validações de stock.
+
+Não permitir quantidades negativas acidentalmente.
+
+A política de venda sem stock deverá ser configurável com permissões e regras explícitas.
+
+# 13. MÉTODOS DE PAGAMENTO
+
+Preparar os seguintes métodos:
+
+- Dinheiro.
+- M-Pesa.
+- e-Mola.
+- mKesh.
+- Cartão bancário.
+- Transferência bancária.
+- Pagamento misto.
+- Crédito autorizado.
+
+Criar uma arquitetura de adaptadores de pagamento.
+
+Cada provedor terá:
+
+- Estado.
+- Credenciais seguras.
+- Ambiente de testes.
+- Ambiente de produção.
+- Iniciação.
+- Consulta de estado.
+- Confirmação.
+- Reversão, quando suportada.
+- Histórico.
+- Reconciliação.
+- Tratamento de erros.
+
+Não declarar uma transação paga só porque o utilizador clicou em confirmar.
+
+Utilizar confirmações verificadas por mecanismos confiáveis do provedor.
+
+Preparar integração M-Pesa através da documentação oficial e contrato do comerciante.
+
+Para integrações ainda indisponíveis, mostrar claramente que o método está por configurar.
+
+# 14. MÓDULO DE CAIXA
+
+Criar sistema independente para gestão das caixas.
+
+Funcionalidades:
+
+- Abrir caixa.
+- Definir fundo inicial.
+- Identificar funcionário.
+- Associar terminal.
+- Registar entradas.
+- Registar saídas.
+- Registar despesas.
+- Registar levantamentos.
+- Transferir responsabilidade.
+- Fechar caixa.
+- Contar dinheiro.
+- Comparar valores esperados e reais.
+- Justificar diferenças.
+- Gerar relatório de fecho.
+
+Não permitir duas sessões de caixa conflitantes no mesmo terminal quando a política do estabelecimento impedir essa situação.
+
+Todas as operações devem ser registadas.
+
+# 15. MÓDULO DE STOCK
+
+Criar controlo de stock baseado num livro de movimentos.
+
+Não atualizar quantidades sem criar o movimento correspondente.
+
+Tipos de movimentos:
+
+- Entrada.
+- Venda.
+- Devolução.
+- Compra.
+- Transferência.
+- Inventário.
+- Ajustamento.
+- Perda.
+- Dano.
+- Consumo interno.
+- Produção.
+- Desperdício.
+
+Funcionalidades:
+
+- Stock por filial.
+- Stock por armazém.
+- Alertas.
+- Inventários.
+- Reposição.
+- Transferências.
+- Lotes.
+- Validade.
+- Números de série.
+- Histórico.
+- Custo médio.
+- Valorização de inventário.
+
+Implementar transações seguras para impedir inconsistências quando vários funcionários alteram stock ao mesmo tempo.
+
+Criar relatórios de:
+
+- Produtos mais vendidos.
+- Produtos sem movimento.
+- Produtos abaixo do mínimo.
+- Produtos próximos da validade.
+- Perdas.
+- Produtos mais rentáveis.
+
+# 16. RECEITAS E COMPOSIÇÕES
+
+Criar possibilidade de associar produtos a receitas ou kits.
+
+Exemplo:
+
+Uma pizza utiliza:
+
+- Farinha.
+- Queijo.
+- Molho.
+- Outros ingredientes.
+
+Quando uma pizza é vendida, descontar as quantidades configuradas.
+
+Permitir:
+
+- Receitas.
+- Fichas técnicas.
+- Kits.
+- Produtos compostos.
+- Variantes.
+- Substituições autorizadas.
+- Custo estimado.
+- Margem estimada.
+
+As quantidades devem ser configuráveis e auditáveis.
+
+# 17. COMPRAS E FORNECEDORES
+
+Criar:
+
+- Cadastro de fornecedores.
+- Encomendas.
+- Receção de mercadorias.
+- Faturas de compra.
+- Pagamentos.
+- Dívidas.
+- Devoluções a fornecedores.
+- Histórico.
+- Comparação de preços.
+- Relatórios de compras.
+
+O stock só deve aumentar quando a mercadoria for efetivamente recebida e validada.
+
+Distinguir encomenda, receção e pagamento.
+
+# 18. CLIENTES E FIDELIZAÇÃO
+
+Criar:
+
+- Cadastro.
+- Nome.
+- Contactos.
+- NUIT, quando aplicável.
+- Histórico de compras.
+- Dívidas.
+- Preferências.
+- Pontos.
+- Nível de fidelidade.
+- Vales.
+- Descontos.
+- Reclamações.
+- Devoluções.
+
+Criar programa de fidelização configurável:
+
+- Ganhar pontos.
+- Trocar pontos.
+- Criar campanhas.
+- Definir validade.
+- Criar níveis.
+- Consultar movimentos.
+
+Evitar atribuição duplicada de pontos.
+
+Criar mecanismos para cumprir os requisitos aplicáveis de proteção de dados e consentimento de comunicação.
+
+# 19. MÓDULO FINANCEIRO
+
+Criar:
+
+- Receitas.
+- Despesas.
+- Contas a pagar.
+- Contas a receber.
+- Dívidas.
+- Pagamentos.
+- Fluxo de caixa.
+- Custo das mercadorias vendidas.
+- Lucro bruto.
+- Resultado operacional estimado.
+- Relatórios financeiros.
+
+Distinguir claramente:
+
+- Valor vendido.
+- Valor recebido.
+- Valor pendente.
+- Custo.
+- Despesa.
+- Margem.
+- Lucro estimado.
+
+Não apresentar o valor total das vendas como lucro.
+
+Não calcular lucro líquido definitivo sem todos os dados contabilísticos necessários.
+
+# 20. MÓDULO DE RELATÓRIOS
+
+Criar dashboard com informações reais.
+
+Indicadores:
+
+- Vendas de hoje.
+- Vendas da semana.
+- Vendas do mês.
+- Ticket médio.
+- Produtos mais vendidos.
+- Produtos mais rentáveis.
+- Desempenho por funcionário.
+- Desempenho por filial.
+- Vendas por horário.
+- Vendas por método de pagamento.
+- Estado do stock.
+- Despesas.
+- Lucro bruto estimado.
+
+Filtros:
+
+- Hoje.
+- Ontem.
+- Últimos 7 dias.
+- Últimos 30 dias.
+- Este mês.
+- Mês anterior.
+- Personalizado.
+
+Todos os gráficos devem estar ligados aos dados reais.
+
+Permitir exportação PDF, CSV e Excel, respeitando as permissões.
+
+Criar tratamento para períodos sem dados.
+
+# 21. MÓDULOS ESPECIALIZADOS
+
+Criar arquitetura modular para os seguintes setores.
+
+### RESTAURANTES
+
+- Mesas.
+- Comandas.
+- Pedidos.
+- Divisão de contas.
+- Pedidos para levar.
+- Entregas.
+- Impressão na cozinha.
+- Painel de cozinha.
+- Ingredientes.
+- Receitas.
+- Desperdício.
+- Modificadores.
+- Extras.
+
+### SUPERMERCADOS
+
+- Leitores de códigos.
+- Pesagem.
+- Etiquetas.
+- Promoções.
+- Vários caixas.
+- Inventário.
+- Transferências.
+
+### BARBEARIAS E SALÕES
+
+- Serviços.
+- Profissionais.
+- Agendamentos.
+- Comissões.
+- Pacotes.
+- Histórico.
+- Produtos utilizados.
+
+### OFICINAS
+
+- Clientes.
+- Veículos.
+- Ordens de trabalho.
+- Peças.
+- Mão de obra.
+- Orçamentos.
+- Histórico de reparação.
+
+### MATERIAIS DE CONSTRUÇÃO
+
+- Metro.
+- Metro quadrado.
+- Metro cúbico.
+- Quilograma.
+- Unidade.
+- Conversões.
+- Entregas.
+- Orçamentos.
+
+Os módulos deverão ser independentes, mas comunicar com os módulos comuns.
+
+# 22. FUNCIONAMENTO OFFLINE
+
+Esta funcionalidade é obrigatória.
+
+O sistema deve continuar operacional em cenários de internet instável.
+
+Criar:
+
+- Cache das aplicações.
+- Produtos sincronizados.
+- Filas de vendas.
+- Identificadores únicos de operação.
+- Armazenamento local.
+- Sincronização.
+- Recuperação de falhas.
+- Indicador de conectividade.
+- Histórico de sincronização.
+
+A sincronização deve ser idempotente.
+
+Uma operação enviada duas vezes não poderá gerar duas vendas.
+
+Criar estratégia de resolução de conflitos.
+
+Não assumir que o stock global continua correto quando existem vários terminais offline.
+
+Quando houver risco de conflito, apresentar aviso e exigir reconciliação.
+
+Separar operações comerciais pendentes de emissão fiscal definitiva.
+
+A emissão offline de documentos fiscais só poderá ser ativada quando existir um procedimento expressamente permitido e tecnicamente validado.
+
+Não utilizar uma sincronização que silenciosamente apague operações.
+
+# 23. FISCALIDADE MOÇAMBICANA
+
+Criar um módulo fiscal desacoplado das vendas comerciais.
+
+Preparar a plataforma para requisitos fiscais de Moçambique.
+
+Pesquisar e validar a legislação e os procedimentos oficiais em vigor na data de implementação.
+
+Consultar fontes oficiais da Autoridade Tributária e os diplomas aplicáveis.
+
+Não considerar artigos de blogs ou opiniões como autorização legal.
+
+Criar:
+
+- Perfil fiscal da empresa.
+- NUIT.
+- Regime tributário.
+- Configuração de impostos.
+- Séries documentais.
+- Numeração.
+- Emissão de documentos.
+- Faturas.
+- Faturas-recibo.
+- Recibos.
+- Notas de crédito.
+- Notas de débito.
+- Guias de remessa.
+- Histórico.
+- Exportação fiscal.
+- Ficheiros de reporte aplicáveis.
+- Controlo de submissões.
+- Comprovativos.
+- Auditoria.
+
+Criar um motor fiscal baseado em regras com datas de vigência.
+
+Não escrever taxas de imposto diretamente no frontend.
+
+Não inventar taxas, formatos, séries ou requisitos.
+
+Não permitir apagar documentos fiscais definitivos.
+
+Implementar correção através dos documentos legalmente adequados.
+
+Criar adaptador para integração com os mecanismos oficiais disponibilizados pela AT.
+
+Antes da comercialização da funcionalidade fiscal:
+
+1. Identificar os requisitos técnicos atuais.
+2. Identificar os requisitos de certificação ou autorização aplicáveis.
+3. Preparar documentação técnica.
+4. Testar os documentos.
+5. Validar os formatos de exportação.
+6. Obter as aprovações necessárias.
+7. Documentar o estado real de conformidade.
+
+Enquanto não houver aprovação, identificar a funcionalidade como não certificada ou pendente de validação, nunca como fiscalmente autorizada.
+
+Não bloquear o desenvolvimento da gestão comercial por causa desta validação. Manter os dois módulos separados.
+
+# 24. IMPRESSORAS E EQUIPAMENTOS
+
+Preparar suporte para:
+
+- Impressoras térmicas.
+- Impressoras A4.
+- Leitores Bluetooth.
+- Leitores USB.
+- Gavetas.
+- Balanças.
+- Tablets.
+- Terminais de pagamento.
+
+Criar módulo de configuração de equipamentos.
+
+Permitir testar a ligação.
+
+Apresentar o estado:
+
+- Ligado.
+- Desligado.
+- Não configurado.
+- Erro.
+- Incompatível.
+
+Documentar modelos efetivamente testados.
+
+Não prometer compatibilidade universal sem testes.
+
+# 25. MÓDULO DE ADMINISTRAÇÃO DA PLATAFORMA
+
+Criar área privada de Super Admin.
+
+Dashboard:
+
+- Total de organizações.
+- Contas ativas.
+- Contas suspensas.
+- Novos registos.
+- Subscrições.
+- Receita recorrente.
+- Distribuição de planos.
+- Utilização.
+- Incidentes.
+- Estado dos serviços.
+
+Gestão:
+
+- Organizações.
+- Proprietários.
+- Funcionários de suporte.
+- Planos.
+- Subscrições.
+- Pagamentos.
+- Módulos.
+- Limites.
+- Integrações.
+- Reclamações.
+- Suporte.
+- Auditoria.
+
+O Super Admin poderá:
+
+- Criar planos.
+- Modificar limites.
+- Ativar módulos.
+- Suspender contas.
+- Reativar contas.
+- Consultar histórico de subscrições.
+- Gerir notificações globais.
+- Configurar períodos de teste.
+
+Não implementar acesso secreto aos dados dos comerciantes.
+
+Todas as operações administrativas sensíveis precisam de auditoria.
+
+# 26. PLANOS E SUBSCRIÇÕES
+
+Criar um sistema comercial flexível.
+
+Planos iniciais:
+
+STARTER:
+- Um estabelecimento.
+- Um terminal principal.
+- Vendas.
+- Produtos.
+- Caixa.
+- Relatórios básicos.
+
+PROFESSIONAL:
+- Funcionários.
+- Scanner.
+- Stock avançado.
+- Clientes.
+- Fidelização.
+- Relatórios avançados.
+
+BUSINESS:
+- Filiais.
+- Vários terminais.
+- Armazéns.
+- Módulos setoriais.
+- Gestão financeira avançada.
+
+ENTERPRISE:
+- Várias unidades.
+- Gestão centralizada.
+- Permissões avançadas.
+- Integrações personalizadas.
+- Suporte prioritário.
+
+Os preços e limites devem ser administrados pelo Super Admin.
+
+Não fixar valores comerciais no código.
+
+Criar:
+
+- Período experimental.
+- Renovação.
+- Histórico.
+- Estado da subscrição.
+- Avisos.
+- Pagamentos.
+- Cancelamento.
+- Suspensão.
+- Reativação.
+
+Não apagar dados após suspensão de uma conta.
+
+Criar uma política de exportação de dados e encerramento da conta.
+
+# 27. NOTIFICAÇÕES
+
+Criar notificações internas para:
+
+- Stock baixo.
+- Produtos expirados.
+- Vendas elevadas.
+- Caixa com diferenças.
+- Pagamentos pendentes.
+- Subscrições próximas do fim.
+- Erros de sincronização.
+- Falhas de integrações.
+- Atividades sensíveis.
+
+Permitir preferências por utilizador.
+
+Preparar notificações por email e outros canais somente quando existirem integrações configuradas.
+
+# 28. ARQUITETURA DA BASE DE DADOS
+
+Criar migrations versionadas para PostgreSQL.
+
+Estruturar pelo menos os seguintes grupos.
+
+ORGANIZAÇÕES:
+- organizations
+- branches
+- warehouses
+- business_settings
+
+UTILIZADORES:
+- profiles
+- memberships
+- roles
+- permissions
+- role_permissions
+- devices
+- sessions
+
+PRODUTOS:
+- products
+- product_variants
+- categories
+- barcodes
+- product_media
+- units
+- price_lists
+
+INVENTÁRIO:
+- inventory_balances
+- stock_movements
+- stock_lots
+- stock_counts
+- stock_transfers
+- recipes
+- recipe_items
+
+VENDAS:
+- sales
+- sale_items
+- sale_discounts
+- returns
+- return_items
+- orders
+
+PAGAMENTOS:
+- payments
+- payment_events
+- payment_methods
+- refunds
+- reconciliations
+
+CAIXA:
+- cash_registers
+- cash_sessions
+- cash_movements
+- cash_closings
+
+COMPRAS:
+- suppliers
+- purchase_orders
+- purchase_order_items
+- goods_receipts
+- supplier_invoices
+
+CLIENTES:
+- customers
+- loyalty_accounts
+- loyalty_transactions
+- coupons
+
+FINANCEIRO:
+- expenses
+- payables
+- receivables
+
+FISCAL:
+- fiscal_profiles
+- tax_rules
+- fiscal_sequences
+- fiscal_documents
+- fiscal_document_items
+- fiscal_submissions
+
+SaaS:
+- plans
+- subscriptions
+- subscription_events
+- feature_entitlements
+
+AUDITORIA:
+- audit_logs
+- security_events
+- sync_operations
+- integration_events
+
+A estrutura poderá receber tabelas adicionais quando justificadas pela arquitetura.
+
+Cada tabela deverá ter:
+
+- Chave primária adequada.
+- Relações.
+- Índices.
+- Campos de data.
+- Validações.
+- Regras de acesso.
+- Políticas de eliminação ou retenção adequadas.
+
+Evitar eliminar fisicamente registos financeiros e fiscais históricos.
+
+# 29. SEGURANÇA E PROTEÇÃO DE DADOS
+
+Implementar:
+
+- Row Level Security.
+- Autorização no servidor.
+- Validação de todas as entradas.
+- Proteção contra SQL injection.
+- Proteção contra XSS.
+- Limites de tentativas.
+- Gestão segura de sessões.
+- Segredos fora do frontend.
+- Auditoria.
+- Backups.
+- Recuperação de dados.
+- Monitorização de erros.
+
+A chave service_role nunca poderá ser exposta no cliente.
+
+O frontend não poderá determinar sozinho permissões de administrador.
+
+Criar testes específicos que tentem aceder aos dados de outras organizações.
+
+Se uma política de segurança falhar, bloquear o lançamento.
+
+# 30. ESTRUTURA DAS TELAS
+
+Criar as seguintes páginas.
+
+AUTENTICAÇÃO:
+- Login.
+- Registo.
+- Recuperação de palavra-passe.
+- Convite de funcionários.
+- Verificação de conta.
+
+ONBOARDING:
+- Criar estabelecimento.
+- Selecionar setor.
+- Introduzir informações.
+- Configurar moeda.
+- Configurar impostos.
+- Criar primeira caixa.
+- Criar produtos.
+- Convidar funcionários.
+
+PAINEL:
+- Dashboard.
+- Vendas.
+- Caixa.
+- Produtos.
+- Categorias.
+- Stock.
+- Compras.
+- Fornecedores.
+- Clientes.
+- Fidelização.
+- Despesas.
+- Relatórios.
+- Funcionários.
+- Filiais.
+- Armazéns.
+- Documentos fiscais.
+- Integrações.
+- Configurações.
+
+POS:
+- Terminal de vendas.
+- Scanner.
+- Carrinho.
+- Pagamento.
+- Suspender venda.
+- Histórico.
+- Devoluções.
+- Fecho de caixa.
+
+ÁREA SUPER ADMIN:
+- Visão geral.
+- Organizações.
+- Planos.
+- Subscrições.
+- Pagamentos.
+- Módulos.
+- Suporte.
+- Auditoria.
+- Configurações.
+
+Cada página deverá ter estados de carregamento, vazio, erro e sucesso.
+
+Criar páginas responsivas.
+
+# 31. EXPERIÊNCIA DE PRIMEIRA UTILIZAÇÃO
+
+O onboarding deve ser muito simples.
+
+Um utilizador novo deve conseguir:
+
+1. Criar conta.
+2. Criar estabelecimento.
+3. Escolher o setor.
+4. Adicionar o primeiro produto.
+5. Associar código de barras.
+6. Abrir uma caixa.
+7. Fazer a primeira venda.
+8. Consultar o resultado.
+
+Não apresentar dezenas de configurações obrigatórias no primeiro acesso.
+
+Utilizar um assistente de configuração por etapas.
+
+As restantes opções deverão estar disponíveis nas configurações.
+
+# 32. REQUISITOS DE DESEMPENHO
+
+O sistema deve ser rápido.
+
+Estabelecer objetivos mensuráveis:
+
+- Carregamento inicial otimizado.
+- Navegação fluida.
+- Pesquisa rápida.
+- Scanner responsivo.
+- Tabelas paginadas.
+- Consultas otimizadas.
+- Imagens comprimidas.
+- Lazy loading.
+- Evitar renderizações desnecessárias.
+
+Não carregar todo o histórico de vendas numa única consulta.
+
+Criar paginação e filtros no servidor sempre que adequado.
+
+# 33. TESTES OBRIGATÓRIOS
+
+Criar testes para todos os fluxos importantes.
+
+VENDAS:
+- Venda simples.
+- Venda com vários produtos.
+- Venda com desconto.
+- Venda parcial.
+- Venda suspensa.
+- Recuperação.
+- Devolução.
+- Reembolso.
+
+STOCK:
+- Entrada.
+- Saída.
+- Transferência.
+- Inventário.
+- Stock insuficiente.
+- Dois terminais a vender simultaneamente.
+
+CAIXA:
+- Abertura.
+- Pagamento.
+- Despesa.
+- Levantamento.
+- Fecho.
+- Diferença.
+
+PAGAMENTOS:
+- Confirmação.
+- Recusa.
+- Timeout.
+- Duplicação.
+- Reversão.
+- Reconciliação.
+
+OFFLINE:
+- Perda de internet.
+- Venda offline.
+- Recuperação de conexão.
+- Sincronização.
+- Conflito.
+- Reenvio de operação.
+
+SEGURANÇA:
+- Acesso indevido.
+- Manipulação de ID.
+- Tentativa de consultar outra organização.
+- Funcionário sem permissão.
+- Tentativa de alterar preço sem autorização.
+
+FISCAL:
+- Numeração.
+- Cálculo.
+- Documento.
+- Correção.
+- Exportação.
+- Auditoria.
+
+INTERFACE:
+- Android.
+- iPhone.
+- Tablet.
+- Desktop.
+- Diferentes resoluções.
+- Teclado.
+- Navegação.
+
+# 34. AGENTE AUDITOR — CONTROLO CONTÍNUO
+
+O agente auditor deverá trabalhar durante todo o desenvolvimento.
+
+Não deve esperar até ao fim.
+
+Deve executar inspeções frequentes.
+
+Procurar:
+
+- Erros de compilação.
+- Erros de TypeScript.
+- Erros de consola.
+- Imports inexistentes.
+- Rotas quebradas.
+- Erros 404.
+- Botões sem ações.
+- Formulários que não gravam.
+- Dados que não atualizam.
+- Componentes duplicados.
+- Falhas responsivas.
+- Problemas de contraste.
+- Falhas de autenticação.
+- Acesso indevido.
+- Inconsistência de dados.
+- Problemas de sincronização.
+- Quebras no fluxo de vendas.
+
+Quando encontrar um problema:
+
+1. Identificar a causa.
+2. Reproduzir.
+3. Corrigir.
+4. Testar novamente.
+5. Verificar se não criou regressões.
+6. Registar a correção.
+
+Não esconder erros com condições que apenas os tornam invisíveis.
+
+Não desativar funcionalidades para fazer os testes passarem.
+
+# 35. CRITÉRIOS DE ACEITAÇÃO
+
+Uma funcionalidade só estará concluída quando:
+
+- A página estiver desenvolvida.
+- O backend estiver ligado.
+- Os dados forem persistidos.
+- As permissões estiverem implementadas.
+- Os erros forem tratados.
+- O fluxo tiver sido testado.
+- A interface estiver responsiva.
+- Não existirem botões inativos.
+- A funcionalidade não criar inconsistências noutros módulos.
+
+Uma integração só estará ativa quando houver credenciais válidas, comunicação real e testes bem-sucedidos.
+
+Uma funcionalidade fiscal só poderá ser identificada como autorizada depois da validação legal e aprovação aplicável.
+
+# 36. DOCUMENTAÇÃO
+
+Criar:
+
+- README.md
+- ARCHITECTURE.md
+- DATABASE_SCHEMA.md
+- SECURITY.md
+- OFFLINE_SYNC.md
+- PAYMENT_INTEGRATIONS.md
+- FISCAL_COMPLIANCE.md
+- TESTING.md
+- DEPLOYMENT.md
+- ENVIRONMENT_VARIABLES.md
+- CHANGELOG.md
+
+Documentar todas as variáveis de ambiente.
+
+Criar ficheiro .env.example sem segredos.
+
+Documentar como executar o projeto localmente.
+
+Documentar como criar e aplicar migrations.
+
+Documentar como criar o primeiro Super Admin de forma segura.
+
+# 37. PROCEDIMENTO DE DESENVOLVIMENTO
+
+Executar a construção por fases:
+
+FASE 1:
+Inspecionar o ambiente e criar arquitetura.
+
+FASE 2:
+Construir autenticação, organizações, filiais e permissões.
+
+FASE 3:
+Construir produtos, categorias e scanner.
+
+FASE 4:
+Construir vendas, pagamentos e caixa.
+
+FASE 5:
+Construir stock, compras e fornecedores.
+
+FASE 6:
+Construir clientes, fidelização e financeiro.
+
+FASE 7:
+Construir módulos setoriais.
+
+FASE 8:
+Construir offline e integrações com equipamentos.
+
+FASE 9:
+Construir módulo fiscal e conectores de pagamento.
+
+FASE 10:
+Construir Super Admin e subscrições.
+
+FASE 11:
+Executar testes globais e auditoria.
+
+Não avançar para uma fase dependente sem garantir que a fundação necessária funciona.
+
+Não considerar uma fase concluída apenas por existirem páginas criadas.
+
+Executar testes de integração entre módulos.
+
+# 38. PROIBIÇÃO DE FALSAS CONCLUSÕES
+
+No fim de cada fase, criar um relatório contendo:
+
+- O que foi implementado.
+- O que está funcional.
+- O que ainda está pendente.
+- Testes executados.
+- Testes aprovados.
+- Testes falhados.
+- Erros encontrados.
+- Correções realizadas.
+- Integrações não configuradas.
+- Riscos identificados.
+
+Não escrever "100% concluído" se existirem funcionalidades pendentes.
+
+Não inventar resultados de testes.
+
+Não declarar certificação fiscal sem documentação comprovativa.
+
+Não declarar que funciona offline sem testar a perda real de internet.
+
+# 39. RESULTADO FINAL ESPERADO
+
+Quero uma plataforma SaaS comercial verdadeira.
+
+O utilizador deverá conseguir:
+
+- Registar-se.
+- Criar o negócio.
+- Selecionar o setor.
+- Registar produtos.
+- Utilizar o scanner do telemóvel.
+- Vender no telemóvel.
+- Vender no computador.
+- Gerir funcionários.
+- Controlar o caixa.
+- Controlar stock.
+- Registar compras.
+- Gerir clientes.
+- Gerir pagamentos.
+- Consultar relatórios.
+- Criar filiais.
+- Trabalhar com vários terminais.
+- Trabalhar offline dentro das regras implementadas.
+- Exportar os seus dados.
+
+O Super Admin deverá conseguir gerir o SaaS e as suas subscrições.
+
+O sistema deverá ter uma base técnica escalável, arquitetura modular, segurança forte, documentação e testes.
+
+# 40. ORDEM FINAL
+
+Começa agora pela inspeção completa do projeto.
+
+Não te limites a responder com um plano.
+
+Apresenta primeiro um diagnóstico técnico curto e a arquitetura que será utilizada.
+
+Depois começa a implementar efetivamente.
+
+Trabalha em ciclos:
+
+IMPLEMENTAR → TESTAR → AUDITAR → CORRIGIR → VALIDAR.
+
+Utiliza os agentes disponíveis quando isso melhorar a qualidade, mas mantém um único padrão arquitetural.
+
+Sempre que encontrares um erro, resolve-o antes de avançar para uma funcionalidade que dependa dele.
+
+Não sacrifiques a segurança, a integridade das vendas, a estabilidade da base de dados ou a experiência dos comerciantes para acelerar a construção.
+
+O objetivo não é produzir muitas telas.
+
+O objetivo é construir um sistema POS profissional, confiável, comercializável e preparado para crescer em diferentes setores e mercados.
+
+**COMEÇA A CONSTRUIR.**

@@ -1,0 +1,288 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Motion tokens — Emil Kowalski philosophy: fast, purposeful, ease-out */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+    --duration-fast: 140ms;
+    --duration-normal: 220ms;
+    --duration-modal: 240ms;
+
+    /* Surface & accent tokens (60-30-10 discipline) */
+    --accent-emerald: #047857;
+    --accent-emerald-hover: #065f46;
+  }
+
+  .dark {
+    --accent-emerald: #10b981;
+    --accent-emerald-hover: #34d399;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-block-start: 4.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f172a;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #f8fafc;
+  }
+
+  button, a, select, input, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focused form fields */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+.img-outline {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.dark .img-outline {
+  outline-color: oklch(1 0 0 / 0.1);
+}
+
+.scroll-contain {
+  overscroll-behavior: contain;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fluid page heading scaling cleanly from 360px smartphones to 1920px monitors */
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.15rem + 0.65vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Multi-breakpoint hairline KPI grid: eliminates broken divide-x/divide-y rows */
+.pos-kpi-grid {
+  display: grid;
+  gap: 1px;
+  background-color: #e2e8f0;
+}
+
+.dark .pos-kpi-grid {
+  background-color: #1e293b;
+}
+
+.pos-kpi-grid > * {
+  background-color: #ffffff;
+  min-width: 0;
+}
+
+.dark .pos-kpi-grid > * {
+  background-color: #0f172a;
+}
+
+/* Subtle responsive scrollbar for horizontal tables and category bars */
+.scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+/* Compositor-only UI motion primitives */
+@keyframes pos-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pos-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pos-drawer-left-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pos-drawer-right-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pos-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pos-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: pos-modal-in var(--duration-modal) var(--ease-out-expo) both;
+}
+
+.animate-backdrop-in {
+  animation: pos-backdrop-in 180ms var(--ease-snappy) both;
+}
+
+.animate-drawer-left {
+  animation: pos-drawer-left-in 260ms var(--ease-out-expo) both;
+}
+
+.animate-drawer-right {
+  animation: pos-drawer-right-in 260ms var(--ease-out-expo) both;
+}
+
+.animate-banner-in {
+  animation: pos-banner-in 180ms var(--ease-out-expo) both;
+}
+
+.animate-view-in {
+  animation: pos-view-in 180ms var(--ease-out-expo) both;
+}
+
+/* Tactile press feedback for high-frequency controls */
+.press-scale {
+  transition: transform var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-snappy),
+    border-color var(--duration-fast) var(--ease-snappy),
+    color var(--duration-fast) var(--ease-snappy);
+}
+
+.press-scale:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Landing page editorial marquee */
+@keyframes pos-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sector-marquee {
+  animation: pos-marquee 42s linear infinite;
+}
+
+.animate-sector-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle horizontal link underline */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-sector-marquee {
+    animation: none !important;
+  }
+}
